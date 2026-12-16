@@ -1,70 +1,93 @@
-<h1 align="center">phrase-glue</h1>
+# phrase-glue
 
-<h6 align="center">中文 MDX 语义断行工具链 / <code>remark + CSS + Agent Skill + Playwright</code></h6>
+在中文 MDX 中，用 `:n[…]` 标出不想拆开的短语：
 
-Apple 中文官网的阅读体验如此舒适，功不可没的原因之一是网站设计师会为正文中出现的特殊词语和短语提供断行保护。比如，「搭载 M5 Pro，支持 120 Hz」这么一段字，就不应该在「M5 Pro」或「120 Hz」之间发生断行。而有了 phrase-glue，你就可以轻易为 MDX 中的指定词语添加 CSS 类，配合样式表实现断行保护。简单一句 `搭载 :n[M5 Pro]，支持 :n[120 Hz]`，就能让浏览器在渲染时保持这些短语的完整性。
+```mdx
+搭载 :n[M5 Pro]，支持 :n[120 Hz]。
+```
 
-## 交给 Agent
+行末空间不足时，浏览器会把「M5 Pro」或「120 Hz」整体移到下一行，不会把型号或数字与单位拆开。
 
-~~~text
-在当前项目使用 phrase-glue：https://github.com/KrLite/phrase-glue。读取其 AGENTS.md 并完成接入，按 Skill 的要求审核并校对包含中文正文的 MDX 文件，并在多种视口宽度下验证修改。
-~~~
+## 安装
 
-## 手动接入（Node 22+，ESM）
+[phrase-glue](https://www.npmjs.com/package/phrase-glue) 需要 Node.js 22 或更高版本，使用 ESM。
 
-在工具链根目录运行 `npm pack`，将生成的包复制到目标项目 `vendor/` 路径下。在目标项目执行：
+```sh
+npm install phrase-glue
+```
 
-~~~sh
-npm install ./vendor/phrase-glue-0.1.0.tgz
-npm install -D playwright
-npx playwright install chromium
-npx phrase-glue init
-~~~
+## 交给 Agent 接入
 
-接下来，在 MDX 编译配置中加入插件，并从应用的全局样式入口引入 CSS：
+在项目根目录运行 `npx phrase-glue init` 安装 Skill，然后把以下提示交给 Agent：
 
-~~~js
+```text
+按 node_modules/phrase-glue/AGENTS.md 接入 phrase-glue。遵循 phrase-glue Skill，校对含中文正文的 MDX 文件，并在多种视口宽度下验证断行效果。
+```
+
+## 手动接入
+
+把 `phraseGlue` 加入 MDX 编译配置的 `remarkPlugins`，无需另行注册 `remark-directive`。
+
+```js
 import phraseGlue from 'phrase-glue'
+
 export const options = {
   remarkPlugins: [[phraseGlue, { words: ['MacBook Pro', '120 Hz'], maxLength: 16 }]]
 }
-~~~
+```
 
-~~~js
+在应用的全局样式入口引入 CSS：
+
+```js
 import 'phrase-glue/style.css'
-~~~
+```
 
-无需额外注册 remark-directive。插件的输出自带 `phrase-glue` 类的 span，正文容器可选用 <code>&lt;article lang="zh-CN" class="phrase-glue-prose"&gt;</code> 启用标题平衡、严格标点禁则和正文优化。若使用自定义 span 组件，必须透传 className。参见[示例](examples/demo.mdx)。
+插件将 `:n[…]` 转成 `<span class="phrase-glue">…</span>`。如果自定义了 MDX 的 `span` 组件，请透传 `className`。
 
-## 检查
+可选用 `<article lang="zh-CN" class="phrase-glue-prose">` 包裹正文，启用标题行长平衡、严格标点禁则和正文排版优化。参见 [MDX 示例](https://github.com/KrLite/phrase-glue/blob/HEAD/examples/demo.mdx)。
 
-~~~js
+启用指令语法后，其他以冒号开头的名称也可能被解析为指令。要原样显示 `:n[示例]`，请写成 `\:n[示例]` 或使用行内代码。
+
+## 编译时检查
+
+插件会提示空分组、嵌套分组、带属性的分组和过长的分组。可从编译结果中读取提示：
+
+```js
 import { compile } from '@mdx-js/mdx'
+
 const file = await compile(source, options)
 for (const warning of file.messages) console.warn(String(warning))
-~~~
+```
 
-检查空组、嵌套、属性、过长分组和未保护的词表子串。词表默认为空，仅逐文本节点匹配，长度按 Unicode 码点估算。使用 `lint: false` 可关闭提示。启用 directive 语法会影响其他形如冒号加名称的文本，字面指令请转义冒号或使用行内代码：
+- `words`：提示哪些词还没有用 `:n[…]` 标记，不会自动改写正文。词表默认为空，按单个文本节点匹配子串。
+- `maxLength`：分组长度上限，按 Unicode 码点估算。
+- `lint: false`：关闭编译时提示。
 
-~~~sh
+## 在浏览器中检查
+
+安装 Playwright 和 Chromium，启动本地站点，再将示例地址和选择器换成实际值。省略选择器时默认检查 `main`。
+
+```sh
+npm install -D playwright
+npx playwright install chromium
 npx phrase-glue audit http://localhost:3000/demo 'article'
-~~~
+```
 
-默认选项为 main。JSON 报告包含宽度、可见组数和问题，以下是各项报错的含义：
+JSON 报告按视口宽度列出可见分组数和以下问题：
 
-- overflow：容器溢出
-- outside：分组超界
-- style：`nowrap` 未生效
-- split：分组跨行
-- orphan：疑似单汉字尾行
+- `overflow`：容器内容溢出
+- `outside`：分组超出容器边界
+- `style`：`nowrap` 未生效
+- `split`：分组跨行
+- `orphan`：末行可能只剩一个汉字
 
-异步内容、嵌套元素和特殊字体可能影响结果。
+异步加载的内容、嵌套元素和特殊字体可能影响结果，建议对照页面复核。
 
-## 开发
+## 本地开发
 
-~~~sh
+```sh
 npm install
 npm test
 npx playwright install chromium
 npm run test:browser
-~~~
+```
