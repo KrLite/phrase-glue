@@ -6,9 +6,9 @@ import {resolve} from 'node:path'
 import {audit} from './audit.js'
 const [cmd,url,selector]=process.argv.slice(2)
 if (cmd==='init') {
-  const dest='.agents/skills/cjk-keep'
+  const dest='.agents/skills/phrase-glue'
   await mkdir(dest,{recursive:true})
-  await copyFile(new URL('./skills/cjk-keep/SKILL.md',import.meta.url),dest+'/SKILL.md',constants.COPYFILE_EXCL)
+  await copyFile(new URL('./skills/phrase-glue/SKILL.md',import.meta.url),dest+'/SKILL.md',constants.COPYFILE_EXCL)
   console.log('Installed '+dest+' · follow AGENTS.md for MDX and CSS integration.')
 } else if (cmd==='audit' && url) {
   const {chromium}=createRequire(resolve('package.json'))('playwright')
@@ -19,6 +19,6 @@ if (cmd==='init') {
     if(results.some(r=>r.issues.length)) process.exitCode=1
   } finally { await browser.close() }
 } else {
-  console.error('cjk-keep init | audit <url> [selector]')
+  console.error('phrase-glue init | audit <url> [selector]')
   process.exitCode=2
 }

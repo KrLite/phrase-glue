@@ -1,9 +1,9 @@
 {
-  "name":"cjk-keep","version":"0.1.0","private":true,"type":"module",
+  "name":"phrase-glue","version":"0.1.0","private":true,"type":"module",
   "description":"Semantic line breaks for Chinese MDX · remark, CSS, Playwright and agent skill",
   "engines":{"node":">=22"},
   "exports":{".":"./index.js","./style.css":"./style.css","./audit":"./audit.js"},
-  "bin":{"cjk-keep":"./cli.js"},
+  "bin":{"phrase-glue":"./cli.js"},
   "files":["index.js","style.css","cli.js","audit.js","skills","AGENTS.md","examples"],
   "scripts":{"test":"node --test test/core.js","test:browser":"node --test test/browser.js"},
   "dependencies":{"remark-directive":"^4.0.0"},

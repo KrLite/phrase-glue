@@ -1,8 +1,8 @@
-.cjk-keep { white-space: nowrap; }
-:where(.cjk-prose:lang(zh)) {
+.phrase-glue { white-space: nowrap; }
+:where(.phrase-glue-prose:lang(zh)) {
   line-break: strict;
   word-break: normal;
   overflow-wrap: anywhere;
 }
-:where(.cjk-prose:lang(zh)) :where(h1,h2,h3) { text-wrap: balance; }
-:where(.cjk-prose:lang(zh)) p { text-wrap: pretty; }
+:where(.phrase-glue-prose:lang(zh)) :where(h1,h2,h3) { text-wrap: balance; }
+:where(.phrase-glue-prose:lang(zh)) p { text-wrap: pretty; }

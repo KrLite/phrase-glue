@@ -9,7 +9,7 @@ export async function inspect(selector) {
     const box = root.getBoundingClientRect()
     if (!box.width) continue
     if (root.scrollWidth > root.clientWidth + 1) issues.push({type:'overflow'})
-    for (const el of root.querySelectorAll('.cjk-keep')) {
+    for (const el of root.querySelectorAll('.phrase-glue')) {
       if (!el.getClientRects().length) continue
       groups++
       const text = el.textContent
