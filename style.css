@@ -1,0 +1,8 @@
+.cjk-keep { white-space: nowrap; }
+:where(.cjk-prose:lang(zh)) {
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+:where(.cjk-prose:lang(zh)) :where(h1,h2,h3) { text-wrap: balance; }
+:where(.cjk-prose:lang(zh)) p { text-wrap: pretty; }
