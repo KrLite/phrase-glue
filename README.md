@@ -1,13 +1,13 @@
-<h1 align="center">PhraseGlue</h1>
+<h1 align="center">phrase-glue</h1>
 
 <h6 align="center">中文 MDX 语义断行工具链 / <code>remark + CSS + Agent Skill + Playwright</code></h6>
 
-Apple 中文官网的阅读体验如此舒适，功不可没的原因之一是网站设计师会为正文中出现的特殊词语和短语提供断行保护。比如，「搭载 M5 Pro，支持 120 Hz」这么一段字，就不应该在「M5 Pro」或「120 Hz」之间发生断行。而有了 PhraseGlue，你就可以轻易为 MDX 中的指定词语添加 CSS 类，配合样式表实现断行保护。简单一句 `搭载 :n[M5 Pro]，支持 :n[120 Hz]`，就能让浏览器在渲染时保持这些短语的完整性。
+Apple 中文官网的阅读体验如此舒适，功不可没的原因之一是网站设计师会为正文中出现的特殊词语和短语提供断行保护。比如，「搭载 M5 Pro，支持 120 Hz」这么一段字，就不应该在「M5 Pro」或「120 Hz」之间发生断行。而有了 phrase-glue，你就可以轻易为 MDX 中的指定词语添加 CSS 类，配合样式表实现断行保护。简单一句 `搭载 :n[M5 Pro]，支持 :n[120 Hz]`，就能让浏览器在渲染时保持这些短语的完整性。
 
 ## 交给 Agent
 
 ~~~text
-在当前项目使用 PhraseGlue：https://github.com/KrLite/phrase-glue。读取其 AGENTS.md 并完成接入，按 Skill 的要求审核并校对包含中文正文的 MDX 文件，并在多种视口宽度下验证修改。
+在当前项目使用 phrase-glue：https://github.com/KrLite/phrase-glue。读取其 AGENTS.md 并完成接入，按 Skill 的要求审核并校对包含中文正文的 MDX 文件，并在多种视口宽度下验证修改。
 ~~~
 
 ## 手动接入（Node 22+，ESM）
